@@ -67,7 +67,7 @@ Unicity separates its functions into three layers, each proving correct operatio
         % Consensus layer (top)
         \node[diagram box, minimum width=13.4cm, minimum height=1.15cm,
               align=center] (con) at (0,0)
-            {\textbf{Consensus Layer Validators}}; % \quad BFT Core\\[1pt]
+            {\textbf{Consensus layer}};
             % {\scriptsize No blockchain. State is the certified shard roots and the validator trust base.}};
 
         % Aggregation layer + EVM (middle)
@@ -110,7 +110,7 @@ Unicity separates its functions into three layers, each proving correct operatio
     \label{fig:arch}
 \end{figure}
 
-The Consensus Layer consists of a Byzantine fault tolerant committee, the BFT~Core. Its cumulative persistent state contains the most recently certified shard roots, combined into one global root, and the trust base. The trust base records the validators and quorum rule for each configuration period. The core maintains no blockchain, blocks, transaction ordering, or user-facing state. Lower layers handle ordering and availability of user requests.
+A committee of proof-of-stake validators operates the consensus layer. Its cumulative persistent state contains the most recently certified shard roots, combined into one global root, and the trust base. The trust base records the validators and quorum rule for each configuration period. The consensus layer maintains no blockchain, blocks, transaction ordering, or user-facing state. Lower layers handle ordering and availability of user requests.
 
 The Aggregation Layer permanently records an identifier for every spent asset state. The identifier is a cryptographic hash of the state. A second attempt to spend the same state produces the same identifier and cannot be certified. The layer uses a distributed sparse Merkle tree partitioned by key prefix into parallel shards. It issues inclusion and non-inclusion proofs, together with a per-round proof that all previous entries were preserved.
 
@@ -134,7 +134,7 @@ A blockchain has to discharge several distinct functions: agreement on a common 
         \textbf{Discharged by} &
         \makecell[l]{\textbf{Cost grows with}} \\
         \midrule
-        Agreement & Consensus layer, the BFT Core & \makecell[l]{Number of active shards} \\
+        Agreement & Consensus layer & \makecell[l]{Number of active shards} \\
         \addlinespace
         Uniqueness & Aggregation layer & \makecell[l]{One entry per transaction} \\
         \addlinespace
@@ -159,11 +159,11 @@ Figuratively, Security ``flows downward'' and data ``flows upward'' in succinct 
 
 \section{Consensus Layer}
 
-The BFT~Core is a bounded committee of validators running a Byzantine fault tolerant consensus protocol. In each round it receives certification requests from aggregation shards, checks that each request extends that shard's previously certified state, verifies the accompanying consistency proof, and issues a \emph{Unicity Certificate} over the updated global state.
+The validator committee is bounded in size and runs a Byzantine fault-tolerant (BFT) consensus protocol. In each round it receives certification requests from aggregation shards, checks that each request extends that shard's previously certified state, verifies the accompanying consistency proof, and issues a \emph{Unicity Certificate} over the updated global state.
 
 Consensus provides deterministic finality in a single round, without probabilistic settlement, confirmation depth, or a reorganization wait. An issued certificate is final and can be verified offline against the trust base without contacting a node.
 
-The core does not execute or order user transactions, or store a transaction ledger. The counterparties execute transactions themselves, and assets require no global order because they share no state. The core's work per round is proportional to the number of shards that advanced, independently of the number of transactions they processed. Transaction capacity can therefore increase by adding shards.
+The committee does not execute or order user transactions, or store a transaction ledger. The counterparties execute transactions themselves, and assets require no global order because they share no state. The committee's work per round is proportional to the number of shards that advanced, independently of the number of transactions they processed. Transaction capacity can therefore increase by adding shards.
 
 \subsection{Certificates and the Trust Base}
 
@@ -173,7 +173,7 @@ Proofs issued by the aggregation layer are delivered together with the certifica
 
 \subsection{Governance}
 
-Unicity combines Proof of Stake with verifiable governance. Validator selection, network configuration and protocol upgrades follow authenticated decisions that participants can check. An operator cannot replace the validator set by changing a local configuration. Staking and governance contracts run on the enshrined EVM partition, under the same consensus that secures the network.
+Unicity combines proof of stake with verifiable governance. Validator selection, network configuration and protocol upgrades follow authenticated decisions that participants can check. An operator cannot replace the validator set by changing a local configuration. Staking and governance contracts run on the enshrined EVM partition, under the same consensus that secures the network.
 
 The design makes three protections explicit:
 \begin{itemize}
@@ -203,7 +203,7 @@ Keys partition across shards by prefix. Every key has exactly one shard whose id
                          align=center, font=\scriptsize}]
         \node[diagram box emph, minimum width=13.2cm, minimum height=1.1cm,
               align=center] (core) at (0,1.9)
-            {\textbf{BFT Core}\\[1pt]
+            {\textbf{Consensus layer}\\[1pt]
              {\scriptsize verifies one consistency proof per advancing shard, commits the global root}};
 
         \node[shardbox] (s00) at (-5.0,-0.55) {\textbf{Shard} $00$\\keys $00\ldots$\\root $r_{00}$};
@@ -227,13 +227,13 @@ Keys partition across shards by prefix. Every key has exactly one shard whose id
             \draw[diagram double arrow, draw=uniLine!55] (\n.south) -- (\n.south |- users.north);
         }
     \end{tikzpicture}
-    \caption{Aggregation shards beneath one BFT Core. Shards hold disjoint key ranges, prove their own transitions, and never coordinate with one another. The four equal prefixes are illustrative; the scheme is a prefix code and need not be balanced.}
+    \caption{Aggregation shards report to a single consensus layer. Shards hold disjoint key ranges, prove their own transitions, and never coordinate with one another. The four equal prefixes are illustrative; the scheme is a prefix code and need not be balanced.}
     \label{fig:sharding}
 \end{figure}
 
 A heavily loaded shard is split by replacing its prefix with two child prefixes. The children receive the parent's entries according to the next bit of each key. Because internal nodes commit to the key regions beneath them, each child root is either an existing subtree of the parent or the canonical empty root. Retained nodes are not rehashed, and the certified history is not replayed. The split activates as a configuration change at an epoch boundary, after which the children update their states and prove transitions independently.
 
-Aggregate insertion capacity is the sum of the per-shard rates. Adding a shard adds storage, batching, and proving capacity without increasing the workload of existing shards. The BFT~Core's load grows with the number of shards that advanced in a round. Total capacity depends on deployment size, so the performance figures below are reported per shard.
+Aggregate insertion capacity is the sum of the per-shard rates. Adding a shard adds storage, batching, and proving capacity without increasing the workload of existing shards. The consensus layer's load grows with the number of shards that advanced in a round. Total capacity depends on deployment size, so the performance figures below are reported per shard.
 
 \subsection{Proofs}
 
@@ -297,7 +297,7 @@ The aggregate ZK statement asserts that this held for every round from genesis t
     \begin{tikzpicture}[diagram]
         \node[diagram box emph, minimum width=5.6cm, minimum height=1.0cm,
               align=center] (core) at (-3.9,0)
-            {\textbf{BFT Core}\\{\scriptsize certified shard roots and trust base}};
+            {\textbf{Consensus layer}\\{\scriptsize certified shard roots and trust base}};
         \node[diagram box, minimum width=5.6cm, minimum height=0.85cm,
               align=center] (shards) at (-3.9,-2.3) {Aggregation shards};
 
@@ -365,7 +365,7 @@ If such a user ever encounters two verifying checkpoints, or a verifying checkpo
 
 \subsection{Practical}
 
-A practical user assumes economic security of the PoS Consensus Layer and obtains settlement in one round. The transaction is final and an inclusion proof is available within a second or two. Any 3rd party can immediately verify the proof offline.
+A practical user relies on the economic security of the proof-of-stake consensus layer and obtains settlement in one round. The transaction is final and an inclusion proof is available within a second or two. Any 3rd party can immediately verify the proof offline.
 
 \subsection{Remaining Trust Assumptions}
 

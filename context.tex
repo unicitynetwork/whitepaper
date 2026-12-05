@@ -69,7 +69,7 @@ The combination matters: recipients validate their own assets, settlement capaci
 
 \section{Access and Fees}\label{sec:fees}
 
-An aggregation gateway sells a transaction allowance valid for a defined period. Revenue is shared among aggregator operators to fund capacity. Pricing does not use a per-transaction congestion auction, so an agent can budget for repeated payments without bidding for each transfer. Capacity can grow by adding shards as demand increases.
+Participants can submit peer-to-peer transfers without bidding for block space. Aggregator operators share the fees to fund shard capacity. Capacity can grow by adding shards as demand increases.
 
 The enshrined EVM partition charges gas in UCT because contract execution consumes shared capacity. Applications can use direct token transfers for routine payments and the EVM where shared state is useful, with the cost of each execution model kept distinct.
 
@@ -98,7 +98,7 @@ Table~\ref{tab:compshared} compares the peer-to-peer token model with shared-led
         \addlinespace
         Finality & Depends on the consensus protocol & Deterministic, single round, one to two seconds \\
         \addlinespace
-        Fees & Congestion pricing through a gas market & Prepaid transaction allowance; no congestion auction \\
+        Fees & Congestion pricing through a gas market & Transaction allowance for a defined period \\
         \addlinespace
         Verification & Validators, globally and publicly, on-chain & Recipients, locally and privately, off-chain \\
         \addlinespace
@@ -114,8 +114,3 @@ Table~\ref{tab:compshared} compares the peer-to-peer token model with shared-led
 \end{table}
 
 \FloatBarrier
-\section{Settlement for the Agentic Economy}\label{sec:conclusion}
-
-An agent buying compute, querying a data service or paying another agent needs predictable costs, prompt settlement and evidence it can check itself. Unicity supports parallel payments, prepaid transaction budgets and local verification, while keeping commercial activity out of a public ledger.
-
-Programmable ownership enforces agreed payment conditions, including complex rules verified succinctly through STARK predicates. Trustless bridging brings external assets into these workflows without custodial bridge signers, and the enshrined EVM supplies shared contract execution where needed. An agent can control spending and verify received value without trusting its counterparties.

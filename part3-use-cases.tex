@@ -1,0 +1,29 @@
+\part{Use Cases}\label{part:use-cases}
+
+\newcommand{\usecaseheading}[1]{%
+    \subsection*{#1}%
+    \addcontentsline{toc}{section}{#1}}
+
+\usecaseheading{Settlement Infrastructure for the Agentic Economy}\label{sec:conclusion}
+
+Agent-to-agent (A2A) micropayments can turn each data query or inference request into a separate payment. A million agents each paying once per second would require a million payments per second. On a conventional blockchain with a single ordered ledger, even payments between unrelated agents compete for block space. A payment worth a fraction of a cent still consumes transaction capacity, and its fee can exceed the price of the service.
+
+With Unicity, each receiving agent verifies its own payment. Independent shards record spent token states in parallel, and consensus certifies the shard roots once per round. Adding shards increases aggregate throughput as payment volume grows.
+
+\usecaseheading{A Proof and Enforcement Machine for Verifiable AI}
+
+When an AI agent asks another system to act, how can that system tell who authorized the request and what limits apply? An organization can issue a signed token specifying what an agent may do, which data it may use, and what authority it may delegate. The agent presents that evidence with its request. The receiving system checks the requested action against the signed terms before carrying it out. A permission intended for one use is consumed by that action, so it cannot authorize a second one.
+
+As work passes between agents and organizations, each participant can attach a signed record linking its action to the authority it received, the inputs it used, and the result it passed on. A recipient can verify the history of the data before using it. An auditor can later follow the same chain to establish who acted, under whose authority, and when, without access to each participant's internal systems.
+
+\usecaseheading{Financial Markets Infrastructure}
+
+Conventional public blockchains represent bonds, shares, and fund units as entries on a shared ledger. Even when investor names stay off-chain, public balances and transfers between addresses can reveal positions and trading relationships. An issuer must decide how much of its market to expose to give investors a common record they can verify.
+
+With Unicity, the asset itself carries the issuer's authorization, its transfer rules, and proof of its history. A seller delivers the token directly to the buyer, and the counterparties check the transfer in their own systems. For a restricted security, those checks can include a signed attestation that the buyer is eligible to hold it. The network certifies that the same asset state cannot be transferred twice. Investor identities, trade sizes, and compliance documents stay off the public network. Issuers and custodians can use the same transfer proof to update their books and provide records to auditors or regulators as required.
+
+\usecaseheading{Stablecoins: Privacy, Compliance and Throughput}
+
+The challenge for stablecoins is to keep payments confidential, process them at scale, and enforce compliance rules on every transfer. In Unicity, counterparties exchange payment details directly. The public registry records opaque identifiers for spent states, so amounts and identities stay private from the network. Independent shards record spends in parallel, and adding shards increases aggregate payment capacity.
+
+An issuer can encode its compliance rules in the stablecoin's token type. For example, each new holder may need a verifiable credential from an approved identity provider attesting that the holder is eligible to receive the asset. The protocol requires each recipient to verify that the credential covers the intended holder and satisfies the transfer rules. A transfer that fails those checks cannot establish valid ownership, even if its spend is recorded. The credential can be verified locally without publishing the holder's identity documents.
